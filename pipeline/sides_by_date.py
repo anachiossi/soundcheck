@@ -79,6 +79,19 @@ def day_of(pdf, days):
     return None, f"{pdf.name}: not filed — no ODG has its date and its scenes ({', '.join(sorted(scenes)) or 'none read'})."
 
 
+def main_unit_choice(new_name, old_name, main_unit):
+    """'new', 'old' or None when two sides of the same email claim the same day: the one whose name has the
+    main unit's name wins (7 Dec, ODG #79: "…_ALFIERI.pdf" and "…_DE FEUDIS.pdf", without the word "UNITÀ",
+    and De Feudis' sides were filed for Ana's unit). None = the names don't say, the other rules decide."""
+    if not main_unit:
+        return None
+    new_is_main = main_unit.upper() in new_name.upper()
+    old_is_main = main_unit.upper() in old_name.upper()
+    if new_is_main == old_is_main:
+        return None
+    return "new" if new_is_main else "old"
+
+
 def sides_and_notes(film_folder):
     film_folder = Path(film_folder)
     inbox = film_folder / "_inbox"
@@ -104,11 +117,18 @@ def sides_and_notes(film_folder):
                 loose.append(note)
                 continue
             named_here = re.search(rf"STRALCI\D{{0,3}}{day}(?!\d)", pdf.name, re.I)
-            if day in found and found[day][1] == email_id and found[day][2] and not named_here:
+            same_email = day in found and found[day][1] == email_id
+            unit_says = main_unit_choice(pdf.name, found[day][0].name, main_unit) if same_email else None
+            if unit_says == "old":
+                loose.append(f"{pdf.name}: the other unit's sides, not used for the main unit.")
+                continue
+            if unit_says == "new":
+                loose.append(f"{found[day][0].name}: the other unit's sides, not used for the main unit.")
+            elif same_email and found[day][2] and not named_here:
                 # same email, and the sides already found carry this day's own number: they stay
                 loose.append(f"{pdf.name}: also day {day}'s sides; {found[day][0].name} is used.")
                 continue
-            if day in found and found[day][1] == email_id:
+            elif same_email:
                 loose.append(f"{found[day][0].name}: also day {day}'s sides; {pdf.name} is used.")
             found[day] = (pdf, email_id, bool(named_here))
             if note:
