@@ -79,6 +79,17 @@ def day_of(pdf, days):
     return None, f"{pdf.name}: not filed — no ODG has its date and its scenes ({', '.join(sorted(scenes)) or 'none read'})."
 
 
+def other_unit_names(film_folder):
+    """The 2nd units' names the schedule knows, in capitals ('DE FEUDIS', 'SPLINTER'): sides named after one of them
+    are never the main unit's."""
+    schedule_file = Path(film_folder) / "schedule.json"
+    if not schedule_file.exists():
+        return set()
+    rows = json.loads(schedule_file.read_text(encoding="utf-8"))
+    names = {str(row.get("unit_name") or "").upper() for row in rows if row.get("unit") == "2nd"}
+    return {re.sub(r"[^A-Z ]", " ", name).strip() for name in names if name.strip()}
+
+
 def main_unit_choice(new_name, old_name, main_unit):
     """'new', 'old' or None when two sides of the same email claim the same day: the one whose name has the
     main unit's name wins (7 Dec, ODG #79: "…_ALFIERI.pdf" and "…_DE FEUDIS.pdf", without the word "UNITÀ",
@@ -109,7 +120,10 @@ def sides_and_notes(film_folder):
             # a two-unit day sends two stralci with the same date (ODG #56: "…UNITÀ ALFIERI", "…UNITÀ DE FEUDIS"):
             # the other unit's are never the main unit's sides
             name = re.sub(r"[^A-Z ]", " ", pdf.name.upper())
-            if main_unit and re.search(r"\bUNIT", name) and main_unit.upper() not in name:
+            # …or only the other unit's name, with no "UNITÀ" (7 Dec, ODG #79: "…_DE FEUDIS.pdf"): any 2nd-unit
+            # name the schedule knows, even when those sides come in an email of their own
+            other_unit = any(other in name for other in other_unit_names(film_folder))
+            if main_unit and (re.search(r"\bUNIT", name) or other_unit) and main_unit.upper() not in name:
                 loose.append(f"{pdf.name}: the other unit's sides, not used for the main unit.")
                 continue
             day, note = day_of(pdf, days)

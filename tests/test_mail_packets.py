@@ -73,5 +73,18 @@ class MapIsNotAnOdgTest(unittest.TestCase):
         self.assertEqual(packets(names), [("", names)])
 
 
+@unittest.skipIf(STAMP_RE is None, "pymupdf is not installed")
+class OtherUnitNamesTest(unittest.TestCase):
+    def test_the_2nd_units_names_come_from_the_schedule(self):
+        import json
+        import tempfile
+        from sides_by_date import other_unit_names
+        folder = Path(tempfile.mkdtemp())
+        (folder / "schedule.json").write_text(json.dumps([
+            {"day": 1, "scene_id": "1"}, {"day": 1, "scene_id": "2", "unit": "2nd", "unit_name": "De Rossi"},
+            {"day": 2, "scene_id": "3", "unit": "2nd", "unit_name": "Splinter"}]))
+        self.assertEqual(other_unit_names(folder), {"DE ROSSI", "SPLINTER"})
+
+
 if __name__ == "__main__":
     unittest.main()
