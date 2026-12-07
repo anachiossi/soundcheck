@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))
 from mail_packets import packets  # noqa: E402
 
 try:
-    from sides_by_date import STAMP_RE, name_date
+    from sides_by_date import STAMP_RE, main_unit_choice, name_date
 except ImportError:  # pymupdf not installed here
     STAMP_RE = None
 
@@ -49,6 +49,16 @@ class SidesDatesTest(unittest.TestCase):
     def test_the_name_gives_its_date_as_month_and_day(self):
         self.assertEqual(name_date(Path("XX - Stralci_54_02.11.26.pdf")), "11-02")
         self.assertIsNone(name_date(Path("XX - Stralci.pdf")))
+
+    def test_the_main_units_sides_win_even_when_the_name_has_no_word_unita(self):
+        # ODG #79 (7 Dec): "…_ALFIERI.pdf" and "…_DE FEUDIS.pdf", no "UNITÀ": De Feudis' were filed
+        main, other = "XX - Stralci#79_07.12.26_ALFIERI.pdf", "XX - Stralci#79_07.12.26_DE FEUDIS.pdf"
+        self.assertEqual(main_unit_choice(other, main, "ALFIERI"), "old")
+        self.assertEqual(main_unit_choice(main, other, "ALFIERI"), "new")
+
+    def test_no_unit_in_either_name_leaves_the_choice_to_the_other_rules(self):
+        self.assertIsNone(main_unit_choice("XX - Stralci_55.pdf", "XX - Stralci_55 rev.pdf", "ALFIERI"))
+        self.assertIsNone(main_unit_choice("XX - Stralci_55_ALFIERI.pdf", "XX - Stralci_55.pdf", ""))
 
 
 class MapIsNotAnOdgTest(unittest.TestCase):
