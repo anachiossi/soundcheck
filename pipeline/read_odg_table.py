@@ -21,6 +21,7 @@ from odg_table_extras import day_count_and_week, needs_of_pages
 from odg_template import DEFAULT_TEMPLATE, fields_named, plain, shot_id, split_unit
 from pdf_tables import pages_of
 from read_odg import MONTHS, as_time, clean, read_date
+from read_cache import disk_cached
 
 SCENE_ID_RE = re.compile(r"^\d+(?:\s*[A-Za-z]{1,6}){0,3}\s*\d*$|^\d+inq\d+[A-Z]?$")   # 27 · 27A · "27 fin" · 517pt1 · "526C pt1" · "434 B afin" · 663inq4A
 TIME_RE = re.compile(r"\d{1,2}[.:]\d{2}")
@@ -315,6 +316,7 @@ def read_table_pages(pages, template=None, main_unit=None):
     }
 
 
+@disk_cached("odg-table")  # the same PDF is never read twice (read_cache.py)
 def read_odg_table(path, template=None, main_unit=None):
     """The PDF → the same data as read_odg() in read_odg.py."""
     return read_table_pages(pages_of(path), template, main_unit)

@@ -17,6 +17,7 @@ Reading the text top to bottom would mix the four departments of a row: so every
 import json
 import re
 import sys
+from read_cache import disk_cached
 
 GROUP_EDGES = (155, 300, 440)   # the left edge of the 2nd, 3rd and 4th column group (the page is 595 wide)
 PLACES = {"SET", "C.B.", "UFF.", "PRON.", "CB", "UFF"}
@@ -59,6 +60,7 @@ def crew_from_cells(cells):
     return [{k: v for k, v in person.items() if k not in ("group", "y")} for person in crew]
 
 
+@disk_cached("crew-il-colpo")  # the same PDF is never read twice (read_cache.py)
 def read_crew_il_colpo(path):
     import pymupdf as fitz
     for page in fitz.open(path):

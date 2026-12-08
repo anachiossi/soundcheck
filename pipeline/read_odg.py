@@ -15,6 +15,7 @@ import re
 import sys
 
 import pymupdf as fitz  # the PDF reader (PyMuPDF)
+from read_cache import disk_cached
 
 MONTHS = {m: i + 1 for i, m in enumerate(
     ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
@@ -171,6 +172,7 @@ def read_notes(lines, start_marker, end_marker):
     return notes
 
 
+@disk_cached("odg")  # the same PDF is never read twice (read_cache.py)
 def read_odg(path):
     lines = [clean(line) for page in fitz.open(path) for line in page.get_text().splitlines()]
     lines = [line for line in lines if line]

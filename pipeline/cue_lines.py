@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from compare import find_character  # noqa: E402
 from read_lines import read_lines  # noqa: E402
+from read_cache import disk_cached
 
 
 def with_characters(lines, characters):
@@ -67,7 +68,11 @@ def reader_options(film):
 
 
 def write_sides_lines(film, sides_pdf, day, scene_ids):
-    scenes = read_lines(sides_pdf, scene_ids, reader_options(film))
+    # the call sheet's shots and parts ('663inq4A', '271pt1') also want their scene (663, 271): the sides print that,
+    # and 🎙 Cues shows its lines for every shot (cues-rules.js paperLines; Ana, 8 Dec, ODG #81)
+    from sides_by_date import scene_and_base
+    wanted = list(dict.fromkeys([form for scene_id in scene_ids for form in [scene_id, *sorted(scene_and_base(scene_id))]]))
+    scenes = read_lines(sides_pdf, wanted, reader_options(film))
     # where each scene starts in the day's sides PDF: the app's 📄 button of a sides-only film opens there.
     # Only for such a film ("lines": "sides_only"): another film's files are never touched for it.
     settings = Path(film) / "settings.json"
@@ -79,6 +84,7 @@ def write_sides_lines(film, sides_pdf, day, scene_ids):
     return write_scene_files(Path(film) / "lines" / "sides", scenes, f"Sides · Day {day}", characters_of(Path(film)))
 
 
+@disk_cached("scene-pages")  # the same PDF is never read twice (read_cache.py)
 def scene_pages(script_pdf):
     """{scene id: page number (1 = first)} where each scene starts in the PDF (the 📄 Script button opens there)."""
     from read_sides import page_lines, SCENE_X, SCENE_ID_RE

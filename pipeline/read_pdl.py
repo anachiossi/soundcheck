@@ -18,6 +18,7 @@ import re
 import sys
 
 import pymupdf as fitz  # the PDF reader (PyMuPDF)
+from read_cache import disk_cached
 
 INT_EXT = {"INT", "EXT", "INT/EXT", "EXT/INT"}
 TIMES = {"GIORNO", "NOTTE", "TRAMONTO", "MATTINA", "SERA", "ALBA"}
@@ -107,6 +108,7 @@ def read_cast(lines):
     return cast
 
 
+@disk_cached("pdl")  # the same PDF is never read twice (read_cache.py)
 def read_pdl(pdl_path, scaletta_path=None):
     lines = lines_of(pdl_path)
     days, scenes, call, wrap, week = [], [], "", "", 1

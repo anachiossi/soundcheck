@@ -21,6 +21,7 @@ import re
 import sys
 
 from read_odg import MONTHS, as_time, clean, read_date
+from read_cache import disk_cached
 
 SCENE_ID_RE = re.compile(r"^\d+[A-Za-z]*\d*$")          # 612 · 612A · 612pt1
 CAPITALS_RE = re.compile(r"^[A-ZÀ-Þ0-9'’/.\-–()]+$")    # a word of the set's name (AMBIENTE is in capitals)
@@ -200,6 +201,7 @@ def read_lux_vide(pages):
     }
 
 
+@disk_cached("odg-lux-vide")  # the same PDF is never read twice (read_cache.py)
 def read_odg_lux_vide(path):
     """The PDF → the same data as read_odg() in read_odg.py."""
     import pymupdf as fitz

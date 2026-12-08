@@ -24,6 +24,7 @@ import re
 import sys
 
 import pymupdf as fitz  # the PDF reader (PyMuPDF)
+from read_cache import disk_cached
 
 SCENE_X, HEADING_X_DEFAULT, CUE_X_DEFAULT = (40, 70), (95, 120), (235, 275)  # heading from 95: Il colpo's Memo pages (x 99.96, 3 Nov)
 DIALOGUE_X, DIRECTION_X = (170, 195), (200, 225)
@@ -75,6 +76,7 @@ def join_text(parts):
     return text.strip()
 
 
+@disk_cached("lines")  # the same PDF is never read twice (read_cache.py)
 def read_lines(path, wanted=None, options=None):
     """{'2': {'heading': 'INT. CASTELLO, CUCINA. GIORNO', 'lines': [{'name': 'INES', 'text': '…', 'action': '…'}, …],
     'end_action': '…'}}

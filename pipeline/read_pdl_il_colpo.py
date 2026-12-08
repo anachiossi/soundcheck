@@ -25,6 +25,7 @@ import re
 import sys
 
 import pymupdf as fitz  # the PDF reader (PyMuPDF)
+from read_cache import disk_cached
 
 DAY_RE = re.compile(r"^Day #(\d+)\s*-\s*Orario di lavorazione:\s*(.*?)\s*-\s*(\w{3})\s+(\d{2})/(\d{2})/(\d{4})", re.I)
 WEEKDAYS = ("lun", "mar", "mer", "gio", "ven", "sab", "dom")   # Monday first, like date.weekday()
@@ -129,6 +130,7 @@ def add_line(scene, x, size, text):
         scene["notes"] = f"{scene['notes']} {text}".strip()
 
 
+@disk_cached("pdl-il-colpo")  # the same PDF is never read twice (read_cache.py)
 def read_pdl_il_colpo(pdl_path, scaletta_path=None):
     """Same shape as read_pdl.read_pdl: {cast, days, scenes}. Each day may also have "second_unit":
     {unit: '2nd', name, call, wrap, scenes} and "notes" (the centred lines). This layout has no cast index

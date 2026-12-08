@@ -14,6 +14,7 @@ import re
 import sys
 
 import pymupdf as fitz  # the PDF reader (PyMuPDF)
+from read_cache import disk_cached
 
 DAILY_DEPARTMENTS = {"PERSONALE AGGIUNTO"}  # people hired for that day only
 
@@ -28,6 +29,7 @@ def page_cells(page):
     return cells
 
 
+@disk_cached("crew")  # the same PDF is never read twice (read_cache.py)
 def read_crew(path):
     for page in fitz.open(path):
         cells = page_cells(page)

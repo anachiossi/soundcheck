@@ -17,6 +17,7 @@ import re
 import sys
 
 from read_odg_lux_vide import lines_of
+from read_cache import disk_cached
 
 GROUP_EDGES = (205, 390)   # the left edge of the 2nd and 3rd column group (the page is 595 wide)
 CALL_X = (170, 360, 530)   # a group's call column starts here
@@ -52,6 +53,7 @@ def read_crew_lines(lines):
     return people[0] + people[1] + people[2]
 
 
+@disk_cached("crew-lux-vide")  # the same PDF is never read twice (read_cache.py)
 def read_crew_lux_vide(path):
     import pymupdf as fitz
     for page in fitz.open(path):

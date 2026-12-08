@@ -21,9 +21,25 @@ from mail_packets import is_odg
 from reading_checks import checked_reading
 from odg_reader import odg_reader_for
 from read_sides import read_sides
+from read_cache import disk_cached
 
 STAMP_RE = re.compile(r"day\s*#\s*(\d+)_\w+_(\d{1,2})\.(\d{1,2})", re.I)   # "day#55_Mar_03.11"
 NAME_DATE_RE = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{2,4})")                # "_03.11.26"
+
+
+def scene_and_base(scene_id):
+    """A call sheet's scene, as the sides may print it: '663inq4A' → {'663INQ4A', '663'} · '271pt1' → {'271PT1', '271'}
+    · '526Cfine' → {'526CFINE', '526C', '526'}. The sides print the scene (663, 271, 526C), the call sheet its shots
+    and parts (Ana, 8 Dec, ODG #81: the sides "Stralci#81" were never filed, and Cues had no lines for 663)."""
+    scene = str(scene_id).upper()
+    forms = {scene}
+    base = re.match(r"\d+", scene)
+    if base:
+        forms.add(base.group(0))
+        lettered = re.match(r"\d+[A-Z](?=[A-Z]{2,}|$)", scene)   # 526CFINE → 526C · 624APT → 624A (a letter, then a word)
+        if lettered:
+            forms.add(lettered.group(0))
+    return forms
 
 
 def odg_days(inbox, read_odg, settings=None):
@@ -39,11 +55,12 @@ def odg_days(inbox, read_odg, settings=None):
                     odg, _ = checked_reading(odg, pdf, settings or {})
                 if not odg.get("number") or not odg.get("date"):
                     continue  # an ODG whose day or date could not be read can't place sides (16 Nov: it crashed the robot)
-                scenes = {str(s["scene_id"]).upper() for s in odg["scenes"]}
+                scenes = set().union(*[scene_and_base(s["scene_id"]) for s in odg["scenes"]]) if odg["scenes"] else set()
                 days[odg["number"]] = {"date": odg["date"], "scenes": scenes}
     return days
 
 
+@disk_cached("sides-stamp")  # the same PDF is never read twice (read_cache.py)
 def stamp_of(pdf):
     """(number, 'MM-DD') printed inside the sides, or (None, None)."""
     import pymupdf as fitz

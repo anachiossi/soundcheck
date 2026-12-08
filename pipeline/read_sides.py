@@ -15,6 +15,7 @@ import re
 import sys
 
 import pymupdf as fitz  # the PDF reader (PyMuPDF)
+from read_cache import disk_cached
 
 SCENE_X = (40, 70)      # scene number column
 HEADING_X = (95, 120)   # INT./EST. heading column (Il colpo's Memo pages: x 99.96, 3 Nov)
@@ -38,6 +39,7 @@ def page_lines(path):
     return sorted(out)
 
 
+@disk_cached("sides")  # the same PDF is never read twice (read_cache.py)
 def read_sides(path, wanted_scenes=None, options=None, whole_scene=False):
     """{'2': {'speakers': ['INES', 'PRINCE JOHN', …], 'heading': 'INT. CASTELLO, CUCINA. GIORNO'}}
     options: the film's "script_reader" settings; "columns" moves the heading and name columns (read_lines.py)."""
