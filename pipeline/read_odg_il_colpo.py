@@ -21,12 +21,13 @@ import re
 import sys
 
 from odg_needs import read_needs, unit_spelling
-from odg_template import split_unit
+from odg_template import shot_id, split_unit
 from read_odg import as_time, clean, read_date, section
 
-SCENE_ID_RE = re.compile(r"^\d+[A-Za-z]*\d*$")            # 315 · 517pt1 · 27A
+SCENE_ID_RE = re.compile(r"^\d+[A-Za-z]*\d*$|^\d+inq\d+[A-Z]?$")   # 315 · 517pt1 · 27A · 663inq4A
 LIGHT_RE = re.compile(r"^[GNTSMAP]$")                         # G(iorno) · N(otte) · T(ramonto) · S(era) · M(attina) · A(lba) · P(omeriggio)
-CAST_RE = re.compile(r"^(-|\d+([\s,]+\d+)*)$")                # '8, 19, 62' · '-' (nobody)
+# '8, 19, 62' · '-' (nobody) · '1, 2, 8, STUNT' (ODG #81: the stunt doubles are listed too, they're not cast numbers)
+CAST_RE = re.compile(r"^(-|\d+([\s,]+\d+)*(\s*,\s*STUNT)?)$", re.I)
 PAGES_RE = re.compile(r"^(\d+\s+)?\d/8$|^\d+$")
 TIME_RE = re.compile(r"^\d{1,2}[.:]\d{2}$")
 def time_after(lines, label, unit=""):
@@ -44,6 +45,10 @@ def time_after(lines, label, unit=""):
             which = named[0] if named and len(labels) > 1 else 0
             if len(labels) == 1:  # one label: its time may be on the same line or the next ones
                 times = [as_time(x) for x in lines[i:i + 3] if TIME_RE.match(x)]
+                # "PRECALL MACCHINISTI ELETTRICISTI · CONVOCAZIONE · 15:00 · 17:00" (ODG #81): the first time is the
+                # precall's, the call is the second
+                if i and lines[i - 1].upper().startswith("PRECALL") and len(times) > 1:
+                    which = 1
             return times[which] if which < len(times) else (times[0] if times else "")
     return ""
 
@@ -54,7 +59,7 @@ INT_EXT_RE = re.compile(r"^[IE]([/+][IE])?$")                # I · E · I/E · 
 def joined_scene_id(line):
     """ODG #59 (9 Nov) prints "506 A", "241 A", "111 X": the same scenes as 506A, 241A, 111X;
     ODG #61 (11 Nov) "526C pt1", "526 Cpt2": 526Cpt1, 526Cpt2 (a part, like 208pt1)."""
-    line = line.strip()
+    line = shot_id(line.strip())   # "663 inq.4A" → 663inq4A (ODG #81, shot by shot)
     if " " in line and re.fullmatch(r"\d+\s*[A-Z]?\s*(?:pt\s*\d+)?", line):
         return line.replace(" ", "")
     return line

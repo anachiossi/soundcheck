@@ -176,6 +176,13 @@ class TableReader(unittest.TestCase):
         self.assertEqual(odg["second_unit"]["name"], "Verdi")
         self.assertIn("scene 51 kept on the main unit's day", odg["unit_warnings"][0])
 
+    def test_a_scene_printed_shot_by_shot_keeps_each_shot(self):
+        from odg_template import shot_id
+        self.assertEqual([shot_id(t) for t in ("663 inq.1", "663 inq.4A", "663inq.6", "271pt1")],
+                         ["663inq1", "663inq4A", "663inq6", "271pt1"])
+        odg = sheet(HEADER, scene("663 inq.4A"), scene("663 inq.5"))
+        self.assertEqual([s["scene_id"] for s in odg["scenes"]], ["663inq4A", "663inq5"])
+
     def test_only_a_whole_row_saying_split_opens_the_2nd_unit(self):
         self.assertEqual(split_unit("UNITÀ SPLIT – orario 08:45 – 15:30"), ("Split", "08:45", "15:30"))
         self.assertIsNone(split_unit("PRONTI A GIRARE SPLIT"))

@@ -200,5 +200,28 @@ class IlColpoLayoutTest(unittest.TestCase):
         self.assertEqual(advance["notes"]["40"]["Camera"], "HAZE MACHINE")
 
 
+SHOTS = ["ODG #81 di 89 Mercoledì 9 Dicembre 2026 Settimana #17", "PRECALL MACCHINISTI ELETTRICISTI", "CONVOCAZIONE",
+         "15:00", "17:00", "FINE LAVORAZIONE", "01:00",
+         "SCENA", "LUCE", "SET/SINOSSI", "DAY", "CAST", "PGS.", "TIMELINE",
+         "663 inq.4A", "E", "N", "STAIRS", "A close-up in slow motion", "23", "1, 2, 8, STUNT", "1/8", "19:00", "19:30",
+         "663 inq.5", "E", "N", "STAIRS", "The last shot", "23", "1, STUNT", "1/8", "19:30", "19:45",
+         "TOT PGS.", "2/8", "CAST", "ID", "RUOLO", "NOME"]
+
+
+@unittest.skipIf(read_il_colpo is None, "pymupdf not installed")
+class ShotByShotTest(unittest.TestCase):
+    def setUp(self):
+        self.odg = read_il_colpo(SHOTS)
+
+    def test_a_scene_printed_shot_by_shot_keeps_each_shot(self):
+        self.assertEqual([s["scene_id"] for s in self.odg["scenes"]], ["663inq4A", "663inq5"])
+
+    def test_stunt_in_the_cast_column_is_not_a_cast_number(self):
+        self.assertEqual(self.odg["scenes"][0]["cast"], ["1", "2", "8"])
+
+    def test_the_call_after_a_precall_is_the_second_time(self):
+        self.assertEqual(self.odg["call"], "17:00")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -70,6 +70,19 @@ SPLIT_UNIT_RE = re.compile(r"^(?:UNIT[AÀ]?['’]?\s+)?(SPLINTER|SPLIT)(?:\s+UNI
                            r"(?:\s*[–-]?\s*(?:ORARIO)?\s*:?\s*(\d{1,2}[.:]\d{2})\s*[–/-]\s*(\d{1,2}[.:]\d{2}))?\s*$", re.I)
 
 
+SHOT_RE = re.compile(r"^(\d+)\s*inq\.?\s*(\d+)\s*([A-Za-z]?)$", re.I)   # "663 inq.4A" · "663inq.6" · "663 INQ 1"
+
+
+def shot_id(text):
+    """A scene printed shot by shot (inquadratura), Il colpo ODG #81 (9 Dec): '663 inq.4A' → '663inq4A', like
+    '271 pt1' → '271pt1'. Any other text comes back as it was."""
+    match = SHOT_RE.match(str(text or "").strip())
+    if not match:
+        return text
+    number, shot, letter = match.groups()
+    return f"{number}inq{shot}{letter.upper()}"
+
+
 def split_unit(row_text):
     """'SPLINTER' → ('Splinter', '', '') · 'SPLIT 08:45 – 15:30' → ('Split', '08:45', '15:30') · any other row → None."""
     match = SPLIT_UNIT_RE.match(str(row_text or "").strip())

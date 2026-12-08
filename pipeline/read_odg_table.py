@@ -18,11 +18,11 @@ import re
 import sys
 
 from odg_table_extras import day_count_and_week, needs_of_pages
-from odg_template import DEFAULT_TEMPLATE, fields_named, plain, split_unit
+from odg_template import DEFAULT_TEMPLATE, fields_named, plain, shot_id, split_unit
 from pdf_tables import pages_of
 from read_odg import MONTHS, as_time, clean, read_date
 
-SCENE_ID_RE = re.compile(r"^\d+(?:\s*[A-Za-z]{1,6}){0,3}\s*\d*$")   # 27 · 27A · "27 fin" · 517pt1 · "526C pt1" · "434 B afin"
+SCENE_ID_RE = re.compile(r"^\d+(?:\s*[A-Za-z]{1,6}){0,3}\s*\d*$|^\d+inq\d+[A-Z]?$")   # 27 · 27A · "27 fin" · 517pt1 · "526C pt1" · "434 B afin" · 663inq4A
 TIME_RE = re.compile(r"\d{1,2}[.:]\d{2}")
 INT_EXT_RE = re.compile(r"^\s*([IE](?:\s*[-/+]\s*[IE])?)\b")       # I · E · I-E · I/E · I+E
 
@@ -119,9 +119,9 @@ def read_scene_table(rows, header, template):
             continue
         # several scene numbers stacked in one cell ("619⏎626⏎626CV", shot together): one scene each, the
         # pages on the first. "136⏎DRONE" is one number with a word: 136DRONE.
-        stacked = [line for line in values.get("scene", "").splitlines() if line.strip()]
+        stacked = [shot_id(line.strip()) for line in values.get("scene", "").splitlines() if line.strip()]
         numbers = stacked if len(stacked) > 1 and all(SCENE_ID_RE.match(line.strip()) for line in stacked) \
-            else [clean(values.get("scene", ""))]
+            else [shot_id(clean(values.get("scene", "")))]
         for position, number in enumerate(numbers):
             if not SCENE_ID_RE.match(number.strip()):
                 continue
