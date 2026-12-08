@@ -44,6 +44,20 @@ def git(repo, *args):
     return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, text=True).stdout
 
 
+def push(repo, tries=4):
+    """git push; when Ana's phone saved in the same minute (8 Dec: the push was refused and the run stopped),
+    take her commit first (pull --rebase: the robot's files and the app's are different files) and push again."""
+    for attempt in range(1, tries + 1):
+        try:
+            git(repo, "push", "--quiet")
+            return
+        except subprocess.CalledProcessError:
+            if attempt == tries:
+                raise
+            print(f"push refused (someone saved meanwhile): taking their changes and trying again ({attempt})")
+            git(repo, "pull", "--rebase", "--quiet")
+
+
 def nothing_staged(repo):
     """True when "git add" found no change (git diff --cached --quiet says 0 = no difference)."""
     return subprocess.run(["git", "-C", str(repo), "diff", "--cached", "--quiet"]).returncode == 0
@@ -168,7 +182,7 @@ def run(film_folder, include_past=False):
             print("documents already saved, nothing new")
             return written
         git(repo, "commit", "--quiet", "-m", f"From production emails: {titles}")
-        git(repo, "push", "--quiet")
+        push(repo)
         print("pushed: the app will show them at the next sync")
     else:
         print("nothing new")
@@ -398,6 +412,11 @@ if __name__ == "__main__":
         repo = Path(sys.argv[sys.argv.index("--every-film") + 1])
         films = sorted(p.parent for p in repo.glob("projects/*/inbox.json"))
         for film in films:
+            settings_file = film / "settings.json"
+            settings = json.loads(settings_file.read_text(encoding="utf-8")) if settings_file.exists() else {}
+            if settings.get("finished"):  # a film that wrapped (settings "finished": true): its files stay as they are
+                print(f"== {film.name}: finished, not read")
+                continue
             print(f"== {film.name}")
             run(film)
     else:
