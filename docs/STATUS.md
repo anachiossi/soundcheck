@@ -34,6 +34,14 @@ v231. A new ODG email through the new robot steps (a run with no new email passe
 3. Presets for days 72–88: they come by themselves when the next PDL arrives.
 4. Git history rewrite of this public repo: planned, on hold until Ana says (`2026-11-14_history_rewrite_plan.md`, private).
 
+## Latest (8 Dec 2026)
+- **One ODG reading only** (Ana: "Email readings are already quite long. Don't need double work."): the second reading
+  ("⚠ Two readers disagree") is off for every film; the sums check (pages against the printed total, cast list) stays.
+  Il colpo's first reader is kept, unused, in `pipeline/legacy/` (its tests in `tests/legacy/`, not run).
+- ODG readers read a scene printed shot by shot ("663 inq.4A" → 663inq4A, Il colpo ODG #81), STUNT in the cast
+  column, and the call after a precall.
+- Sides named after a 2nd unit the schedule knows ("…_DE FEUDIS.pdf") are never filed for the main unit (day 79).
+
 ## Latest (25 Nov 2026)
 - v239 **Film → Paycheck** (Ana: "a paycheck page on the app to keep track of weeks and days"): your days (only the 2nd-unit days on
   Il colpo, settings `commute.days`) week by week, each with the payslip that paid it; a day skipped while a later one is paid is

@@ -66,7 +66,7 @@ Runs in the cloud (GitHub Actions), in Python; the laptop can run it too. Nothin
 | Step | File |
 |---|---|
 | Download ODG + sides from Gmail (app password in `~/.soundcheck/gmail.txt`) | `pipeline/fetch_mail.py` |
-| Read the ODG: day, times, scenes, cast, department notes | `pipeline/read_odg.py` (LBE layout); Il colpo's layout → `pipeline/read_odg_il_colpo.py`; the film's settings.json `"odg_reader"` chooses, through `pipeline/odg_reader.py` |
+| Read the ODG: day, times, scenes, cast, department notes | `pipeline/read_odg.py` (LBE layout); `pipeline/read_odg_table.py` (template of words: Il colpo); `pipeline/read_odg_lux_vide.py` (Confine); the film's settings.json `"odg_reader"` chooses, through `pipeline/odg_reader.py`. One reading only (8 Dec): checked by sums in `pipeline/reading_checks.py`. Il colpo's first reader is kept, unused, in `pipeline/legacy/` |
 | Read the sides: who speaks in each scene | `pipeline/read_sides.py` |
 | Compare with the film (date, times, scenes, cast, speakers) | `pipeline/compare.py`, `pipeline/compare_mics.py` |
 | Write `proposals/odg-N.json` | `pipeline/propose.py` |

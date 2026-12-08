@@ -182,7 +182,7 @@ def build_proposal(film_folder, email_folder, other_sides=None, sides_notes=None
     email = json.loads((email_folder / "email.json").read_text(encoding="utf-8"))
     odg_pdf = next(p for p in email_folder.glob("*.pdf") if is_odg(p.name))  # never the map (mail_packets.py)
     odg = odg_reader_for(film_folder)(odg_pdf)  # the film's own reader (settings.json "odg_reader")
-    # is the reading believable? sums, counts and a second reader's opinion (reading_checks.py)
+    # is the reading believable? sums and counts (reading_checks.py)
     odg, reading_lines = checked_reading(odg, odg_pdf, film["settings"])
     sides_pdf = pick_sides(film["settings"], email_folder, odg["number"], other_sides)
     date, warnings = check_date(odg, subject_date(email["subject"], odg["date"][:4] or "2026"))

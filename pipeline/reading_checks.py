@@ -1,15 +1,14 @@
-"""reading_checks.py — is this reading of a call sheet (ODG) believable? Two nets, both free and automatic:
+"""reading_checks.py — is this reading of a call sheet (ODG) believable?
 
-  1. odg_problems(odg): sums and counts that a right reading always passes — an ODG number, a date, the hours,
-     at least one scene, no scene twice, the pages adding up to the total the sheet prints, every cast number
-     of a scene present in the sheet's own cast list.
-  2. readings_differ(own, other): the same PDF read a second time by the table reader (read_odg_table.py, which
-     works from the table's header words, another way than the film's own reader). Two readers that go wrong
-     the same way are rare: where they disagree, somebody has to look at the PDF.
+  odg_problems(odg): sums and counts that a right reading always passes — an ODG number, a date, the hours,
+  at least one scene, no scene twice, the pages adding up to the total the sheet prints, every cast number
+  of a scene present in the sheet's own cast list.
 
-checked_reading() runs both and gives the lines that go on top of the proposal, so a misread sheet says so
-before Ana accepts it (ODG #14, #59 and #61 were accepted misreadings). It changes the reading in one case only:
-the film's reader found no scene at all and the second reader did (then the proposal says whose scenes they are).
+checked_reading() gives the lines that go on top of the proposal, so a misread sheet says so before Ana accepts it
+(ODG #14, #59 and #61 were accepted misreadings; ODG #81: "the pages add up to 5/8, the sheet prints 18/8").
+There used to be a second net, the same PDF read again by another reader ("⚠ Two readers disagree"). Ana, 8 Dec:
+"Email readings are already quite long. Don't need double work." It is off: readings_differ() and the second
+reader's place in checked_reading() stay only for the tests (a test can still hand a second_reader).
 Used by: propose.py · tests: tests/test_reading_checks.py
 """
 
@@ -88,21 +87,13 @@ def readings_differ(own, other):
 
 
 def second_opinion(pdf, settings, second_reader=None, own_is_table=False):
-    """The same PDF read by the table reader (or second_reader, in tests). A film whose own reader IS the
-    table reader names the other one in its settings ("odg_second_reader": "il-colpo"); none named: None.
-    None too when the PDF can't be read: the second opinion must never stop the robot."""
+    """No second reading any more (Ana, 8 Dec: "Email readings are already quite long. Don't need double work."):
+    None, unless a test hands a second_reader. The sums below (pages, cast list) still check every reading.
+    A second reader's failure never stops the robot."""
+    if second_reader is None:
+        return None
     try:
-        if second_reader is not None:
-            return second_reader(pdf)
-        if own_is_table:
-            from odg_reader import READERS
-            other = READERS.get((settings or {}).get("odg_second_reader"))
-            if not other:
-                return None
-            return other(pdf, main_unit=settings.get("main_unit")) if settings.get("main_unit") else other(pdf)
-        from odg_template import template_for
-        from read_odg_table import read_odg_table
-        return read_odg_table(pdf, template_for(settings), (settings or {}).get("main_unit"))
+        return second_reader(pdf)
     except Exception:
         return None
 

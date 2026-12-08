@@ -4,7 +4,7 @@
 compare.py picks the notes that matter for sound out of them (a stunt, a vehicle, haze, playback…).
 Moved out of read_odg_il_colpo.py (14 Nov) so the template reader (read_odg_table.py) reads the same notes;
 a film can add its own department words (odg_template.py → "departments").
-Used by: read_odg_il_colpo.py, read_odg_table.py · tests: tests/test_read_odg_il_colpo.py
+Used by: read_odg_table.py (and legacy/read_odg_il_colpo.py, not in use) · tests: tests/test_read_odg_table.py
 """
 
 import re
