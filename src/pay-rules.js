@@ -1,12 +1,14 @@
 // pay-rules.js — the sums of Film → Paycheck (Ana, 25 Nov): which of your shooting days a payslip has paid.
 // Your days = the film's shooting days up to today; a film whose alarms follow only the days with a 2nd unit
-// (settings commute.days, Il colpo: Ana works the main unit only on those days) counts only those days.
+// (settings commute.days, Il colpo: Ana works the main unit only on those days) counts only those days, and the days
+// whose call sheet has her name (my-call.js isMyDay, 8 Dec).
 // The payslips come from the private pay repo (pay-download.js); each lists the days it pays (pipeline/read_payslip.py).
 // A day not paid while a LATER day already is, was skipped: it is marked, so it can be asked for.
 // Plain data in, plain data out. Dates are 'YYYY-MM-DD' strings.
 // Used by: screens/paycheck.js
 
 import { shootingDays } from './model.js';
+import { isMyDay } from './my-call.js';
 
 // '2026-11-19' → '2026-11-16', the Monday of its week (counted in UTC, so no time zone moves the day)
 export function mondayOf(date) {
@@ -18,9 +20,8 @@ export function mondayOf(date) {
 
 // your shooting days up to today: [{ date, day, second }]
 export function yourDays(project, today) {
-  const onlySecondUnit = project.settings?.commute?.days === 'days_with_2nd_unit';
   return shootingDays(project)
-    .filter(day => day.date && day.date <= today && (!onlySecondUnit || day.second))
+    .filter(day => day.date && day.date <= today && isMyDay(project, day))
     .map(day => ({ date: day.date, day: day.day, second: Boolean(day.second) }));
 }
 

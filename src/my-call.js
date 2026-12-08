@@ -31,6 +31,15 @@ export function callOnSheet(project, date, name) {
   return found[1].trim();
 }
 
+// Is this one of Ana's working days? A film whose alarms follow only the days with a 2nd unit (settings commute.days)
+// also counts the days whose call sheet has her name (commute.my_name) — Ana, 8 Dec: "If my name is on the ODG I work"
+// (day 81: a split, called at 19:00, no 2nd unit). Any other film: every shooting day. day = { date, second }
+export function isMyDay(project, day) {
+  const commute = project.settings?.commute || {};
+  if (commute.days !== 'days_with_2nd_unit') return true;
+  return Boolean(day.second) || (Boolean(commute.my_name) && callOnSheet(project, day.date, commute.my_name) !== '');
+}
+
 // Personal call chosen, with a name typed in.
 export function isPersonal(setting) {
   return setting?.mode === 'personal' && plainName(setting.name) !== '';

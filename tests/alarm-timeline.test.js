@@ -58,8 +58,14 @@ const project = {
 };
 
 test('the days with no 2nd unit before the next alarm are said in plain words', () => {
-  assert.equal(skippedDaysText(project, plan, '2026-11-18'), 'D66–69: no alarm (no 2nd unit those days)');
-  assert.equal(skippedDaysText(project, plan, '2026-11-23'), 'D69: no alarm (no 2nd unit that day)');
+  assert.equal(skippedDaysText(project, plan, '2026-11-18'), 'D66–69: no alarm (no 2nd unit and not on the call sheet those days)');
+  assert.equal(skippedDaysText(project, plan, '2026-11-23'), 'D69: no alarm (no 2nd unit and not on the call sheet that day)');
+});
+
+test('a day whose call sheet has her name is hers, even with no 2nd unit', () => {
+  const named = { ...project, settings: { commute: { days: 'days_with_2nd_unit', my_name: 'Ana Rossi' } },
+    crewCalls: { '2026-11-23': { 'ANA  Rossi': '19:00' } } };
+  assert.equal(skippedDaysText(named, plan, '2026-11-18'), 'D66–68: no alarm (no 2nd unit and not on the call sheet those days)');
 });
 
 test('a film whose alarms follow every day says nothing about skipped days', () => {

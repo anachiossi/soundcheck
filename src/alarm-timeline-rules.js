@@ -8,6 +8,7 @@
 // Used by: parts/alarm-timeline.js
 
 import { shootingDays } from './model.js';
+import { isMyDay } from './my-call.js';
 
 const HOW = { walk: 'walk', transit: 'public transport', fixed: 'to the meeting point' };
 
@@ -59,7 +60,7 @@ export function timelineRows(plan, { rideGap = 40 } = {}) {
 export function skippedDaysText(project, plan, today) {
   if (project.settings?.commute?.days !== 'days_with_2nd_unit') return '';
   const numbers = shootingDays(project)
-    .filter(day => day.date >= today && day.date < plan.date && !day.second)
+    .filter(day => day.date >= today && day.date < plan.date && !isMyDay(project, day))
     .map(day => day.day)
     .sort((a, b) => a - b);
   if (!numbers.length) return '';
@@ -70,7 +71,7 @@ export function skippedDaysText(project, plan, today) {
     else runs.push([number, number]);
   }
   const days = runs.map(([from, to]) => (from === to ? `D${from}` : `D${from}–${to}`)).join(', ');
-  return `${days}: no alarm (no 2nd unit ${numbers.length === 1 ? 'that day' : 'those days'})`;
+  return `${days}: no alarm (no 2nd unit and not on the call sheet ${numbers.length === 1 ? 'that day' : 'those days'})`;
 }
 
 // does the next alarm's day have a 2nd unit? (the violet mark on the card)

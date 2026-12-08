@@ -171,7 +171,9 @@ function filmPlans(film, dates, choices, firstAfter) {
   for (const date of dates) {
     const row = main.filter(r => r.date === date).sort((a, b) => a.order - b.order)[0];
     if (!row) continue;
-    if (c.days === 'days_with_2nd_unit' && !schedule.some(r => r.date === date && r.unit)) continue; // not Ana's day
+    // not Ana's day: no 2nd unit AND her name isn't on the call sheet (Ana, 8 Dec: "If my name is on the ODG I work":
+    // day 81, a split on the piattina, called her at 19:00 with no 2nd unit)
+    if (c.days === 'days_with_2nd_unit' && !schedule.some(r => r.date === date && r.unit) && callOf(c.my_name, calls[date]) === null) continue;
     const own = ownCall(c, row.call, calls[date]);
     const start = rideStart(c, own, calls[date]);
     if (start === null || start === undefined) continue;
@@ -475,7 +477,11 @@ function calendarDays(film) {
     if (row.unit) day.second = day.second || row;
     else if (!day.main || row.order < day.main.order) day.main = row;
   }
-  return Object.values(days).filter(d => d.main && d.main.date && (settings.calendar !== 'days_with_2nd_unit' || d.second))
+  // Ana's days: those with a 2nd unit, and those whose call sheet has her name (Ana, 8 Dec)
+  const calls = readRepo(`projects/${film}/calls.json`, true) || {};
+  const myName = (settings.commute || {}).my_name;
+  const mine = d => d.second || callOf(myName, calls[d.main.date]) !== null;
+  return Object.values(days).filter(d => d.main && d.main.date && (settings.calendar !== 'days_with_2nd_unit' || mine(d)))
     .map(d => {
       const call = minutesOf(d.main.call);
       const wrap = minutesOf(d.main.wrap);
